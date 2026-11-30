@@ -4,47 +4,83 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Cápsula Soberana — Bóveda Criptográfica Forense Offline</title>
+  
+  <!-- Paddle.js v2 Oficial -->
+  <script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
+
   <style>
     :root {
       --bg: #0a0d14;
       --card: #121826;
+      --card-hover: #161e31;
       --border: #1f293d;
       --primary: #3b82f6;
+      --primary-hover: #2563eb;
       --accent: #10b981;
+      --accent-glow: rgba(16, 185, 129, 0.15);
+      --amber: #f59e0b;
       --text: #f3f4f6;
       --muted: #9ca3af;
+      --code-bg: #080b11;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
     body { background: var(--bg); color: var(--text); line-height: 1.6; }
     .container { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
     header { border-bottom: 1px solid var(--border); padding: 20px 0; display: flex; justify-content: space-between; align-items: center; }
     .brand { font-size: 1.25rem; font-weight: 700; letter-spacing: 0.5px; display: flex; align-items: center; gap: 10px; }
-    .badge { background: rgba(16, 185, 129, 0.15); color: var(--accent); border: 1px solid rgba(16, 185, 129, 0.3); padding: 4px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; }
-    .hero { text-align: center; padding: 72px 0 56px; }
+    .badge { background: var(--accent-glow); color: var(--accent); border: 1px solid rgba(16, 185, 129, 0.3); padding: 4px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; }
+    .badge-amber { background: rgba(245, 158, 11, 0.15); color: var(--amber); border: 1px solid rgba(245, 158, 11, 0.3); }
+    .nav-links { display: flex; gap: 12px; align-items: center; }
+    .hero { text-align: center; padding: 72px 0 48px; }
     .hero h1 { font-size: 2.6rem; line-height: 1.2; margin-bottom: 18px; background: linear-gradient(90deg, #fff, #93c5fd); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-    .hero p { color: var(--muted); font-size: 1.15rem; max-width: 720px; margin: 0 auto 32px; }
+    .hero p { color: var(--muted); font-size: 1.15rem; max-width: 740px; margin: 0 auto 32px; }
     .cta-group { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
-    .btn { padding: 13px 26px; border-radius: 8px; font-weight: 600; text-decoration: none; transition: 0.2s; cursor: pointer; border: none; font-size: 0.95rem; }
+    .btn { padding: 13px 26px; border-radius: 8px; font-weight: 600; text-decoration: none; transition: 0.2s; cursor: pointer; border: none; font-size: 0.95rem; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
     .btn-primary { background: var(--primary); color: #fff; }
-    .btn-primary:hover { background: #2563eb; }
+    .btn-primary:hover { background: var(--primary-hover); }
     .btn-outline { background: transparent; color: var(--text); border: 1px solid var(--border); }
-    .btn-outline:hover { border-color: var(--primary); }
+    .btn-outline:hover { border-color: var(--primary); color: #fff; }
+    .btn-accent { background: #059669; color: #fff; }
+    .btn-accent:hover { background: #047857; }
     .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin: 40px 0; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 24px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 24px; transition: 0.2s; }
+    .card:hover { border-color: rgba(59, 130, 246, 0.4); }
     .card h3 { margin-bottom: 10px; font-size: 1.15rem; color: #fff; }
     .card p { color: var(--muted); font-size: 0.95rem; }
     .section-title { text-align: center; font-size: 1.8rem; margin: 64px 0 12px; }
-    .section-sub { text-align: center; color: var(--muted); margin-bottom: 36px; }
-    .pricing { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 18px; }
-    .price-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 24px; display: flex; flex-direction: column; justify-content: space-between; }
-    .price-card.featured { border-color: var(--primary); box-shadow: 0 0 24px rgba(59, 130, 246, 0.15); }
-    .price-tag { font-size: 2rem; font-weight: 700; margin: 14px 0; }
-    .price-tag span { font-size: 0.9rem; color: var(--muted); font-weight: 400; }
-    ul.features { list-style: none; margin: 16px 0 24px; color: var(--muted); font-size: 0.9rem; }
-    ul.features li { margin-bottom: 8px; }
-    ul.features li::before { content: "✓ "; color: var(--accent); font-weight: bold; }
+    .section-sub { text-align: center; color: var(--muted); margin-bottom: 36px; max-width: 680px; margin-left: auto; margin-right: auto; }
+    
+    /* Sección de Descarga Oficial y Transparencia */
+    .download-section { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 36px 32px; margin: 48px 0; }
+    .download-header { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 20px; margin-bottom: 24px; }
+    .download-info h3 { font-size: 1.4rem; color: #fff; margin-bottom: 6px; }
+    .download-info p { color: var(--muted); font-size: 0.95rem; }
+    .hash-box { background: var(--code-bg); border: 1px solid var(--border); border-radius: 8px; padding: 16px; margin: 20px 0; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .hash-label { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
+    .hash-value { font-size: 0.88rem; color: #38bdf8; word-break: break-all; user-select: all; }
+    .virustotal-banner { display: flex; align-items: center; gap: 14px; background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.25); border-radius: 8px; padding: 14px 18px; margin-top: 16px; flex-wrap: wrap; }
+    .vt-icon { font-size: 1.4rem; }
+    .vt-text { font-size: 0.9rem; color: #cbd5e1; flex: 1; }
+    .vt-text strong { color: var(--accent); }
+    .vt-link { color: #38bdf8; text-decoration: none; font-weight: 600; white-space: nowrap; }
+    .vt-link:hover { text-decoration: underline; }
+
+    /* Sección de Precios (Pricing) */
+    .pricing { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px; max-width: 860px; margin: 0 auto; }
+    .price-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 32px 28px; display: flex; flex-direction: column; justify-content: space-between; position: relative; }
+    .price-card.featured { border-color: var(--primary); box-shadow: 0 0 32px rgba(59, 130, 246, 0.18); background: linear-gradient(180deg, #121826 0%, #151d30 100%); }
+    .price-badge-top { position: absolute; top: -12px; left: 28px; }
+    .price-tag { font-size: 2.4rem; font-weight: 700; margin: 16px 0 8px; color: #fff; }
+    .price-tag span { font-size: 0.95rem; color: var(--muted); font-weight: 400; }
+    .plan-desc { color: var(--muted); font-size: 0.95rem; margin-bottom: 20px; }
+    ul.features { list-style: none; margin: 20px 0 32px; color: var(--muted); font-size: 0.92rem; }
+    ul.features li { margin-bottom: 12px; display: flex; align-items: flex-start; gap: 8px; }
+    ul.features li::before { content: "✓"; color: var(--accent); font-weight: bold; flex-shrink: 0; }
+    ul.features li strong { color: #f3f4f6; }
+
     .legal { margin-top: 72px; border-top: 1px solid var(--border); padding: 48px 0; color: var(--muted); font-size: 0.9rem; }
     .legal h2 { color: var(--text); font-size: 1.25rem; margin: 28px 0 10px; }
+    .legal p { margin-bottom: 14px; }
     footer { border-top: 1px solid var(--border); padding: 28px 0; text-align: center; color: var(--muted); font-size: 0.85rem; }
   </style>
 </head>
@@ -52,114 +88,153 @@
   <div class="container">
     <header>
       <div class="brand">🛡️ Cápsula Soberana <span class="badge">100% OFFLINE · ZERO-KNOWLEDGE</span></div>
-      <nav>
-        <a href="#planes" class="btn btn-outline" style="padding: 8px 16px; font-size: 0.85rem;">Planes / Pricing</a>
+      <nav class="nav-links">
+        <a href="#descargar" class="btn btn-outline" style="padding: 8px 16px; font-size: 0.85rem;">Descargar</a>
+        <a href="#comprar" class="btn btn-primary" style="padding: 8px 16px; font-size: 0.85rem;">Precios / Comprar</a>
       </nav>
     </header>
 
     <section class="hero">
       <h1>Blindaje Criptográfico y Resiliencia Forense 3-de-5</h1>
-      <p>Protege expedientes legales, contratos, propiedad intelectual y activos críticos con cifrado autenticado de grado militar, sello de integridad BLAKE3 y dispersión tolerante a fallos sin depender de la nube.</p>
+      <p>Protege expedientes legales, contratos, propiedad intelectual y activos críticos con cifrado autenticado ChaCha20-Poly1305, derivación Argon2id, sello de integridad BLAKE3 y dispersión tolerante a fallos sin depender de la nube.</p>
       <div class="cta-group">
-        <a href="#planes" class="btn btn-primary">Ver Licencias PRO</a>
-        <a href="#arquitectura" class="btn btn-outline">Especificaciones Técnicas</a>
+        <a href="#descargar" class="btn btn-primary">⬇️ Descargar v1.0.0 (Windows x64)</a>
+        <a href="#comprar" class="btn btn-outline">⚡ Ver Licencias &amp; Precios</a>
+      </div>
+    </section>
+
+    <!-- Sección de Descarga Oficial y Transparencia -->
+    <section id="descargar" class="download-section">
+      <div class="download-header">
+        <div class="download-info">
+          <span class="badge">PRODUCCIÓN · RELEASE V1.0.0</span>
+          <h3 style="margin-top: 8px;">Descarga Oficial para Windows x64</h3>
+          <p>Instalador oficial standalone sin dependencias externas ni telemetría.</p>
+        </div>
+        <div>
+          <a href="https://github.com/capsulasoberana/capsulasoberana.github.io/releases/download/v1.0.0/Capsula.Soberana_1.0.0_x64-setup.exe" class="btn btn-accent" style="font-size: 1rem; padding: 14px 28px;">
+            ⬇️ Descargar Instalador (.exe)
+          </a>
+        </div>
+      </div>
+
+      <!-- Huella Criptográfica SHA-256 -->
+      <div class="hash-box">
+        <div class="hash-label">
+          <span>Checksum Verificable (SHA-256):</span>
+          <span>Exacto &amp; Inmutable</span>
+        </div>
+        <div class="hash-value">d9288463e01358be21c8d6a199b08f494fe6a6f591e1bd649d801b49b9c7ae20</div>
+      </div>
+
+      <!-- Reporte VirusTotal -->
+      <div class="virustotal-banner">
+        <div class="vt-icon">🛡️</div>
+        <div class="vt-text">
+          <strong>Auditoría VirusTotal (67/69 motores limpios):</strong> Ejecutable analizado públicamente. Las 2 alertas heurísticas aisladas se deben únicamente a la ausencia de certificado comercial de firma de código en esta v1.0.0 inicial.
+        </div>
+        <a href="https://www.virustotal.com/gui/file/d9288463e01358be21c8d6a199b08f494fe6a6f591e1bd649d801b49b9c7ae20" target="_blank" rel="noopener noreferrer" class="vt-link">
+          Ver Reporte Público en VirusTotal →
+        </a>
       </div>
     </section>
 
     <section id="arquitectura" class="grid-3">
       <div class="card">
-        <h3>🔐 Cifrado Autenticado Local</h3>
-        <p>Toda operación ocurre en la memoria local de tu equipo Windows. Tus llaves y archivos jamás transitan por servidores externos ni terceros.</p>
+        <h3>🔒 Cifrado Autenticado Local</h3>
+        <p>Toda operación ocurre en la memoria local de tu equipo Windows con ChaCha20-Poly1305 y Argon2id. Tus llaves y archivos jamás transitan por servidores externos ni terceros.</p>
       </div>
       <div class="card">
         <h3>🧩 Dispersión Redundante 3-de-5</h3>
-        <p>Divide documentos o carpetas completas en 5 fragmentos independientes. Aunque se pierdan o dañen 2 piezas, recuperas el 100% intacto.</p>
+        <p>Divide documentos o carpetas en 5 fragmentos autónomos Reed-Solomon. Aunque se destruyan o pierdan 2 piezas, reconstruyes el archivo original con integridad matemática 100%.</p>
       </div>
       <div class="card">
         <h3>⚖️ Certificación Forense BLAKE3</h3>
-        <p>Genera huella criptográfica verificable e inmutable para acreditar la integridad exacta de evidencias digitales y auditorías.</p>
+        <p>Genera huella criptográfica verificable e inmutable para acreditar la custodia e integridad exacta de evidencias digitales, auditorías y contratos.</p>
       </div>
     </section>
 
-    <h2 id="planes" class="section-title">Licenciamiento Profesional</h2>
-    <p class="section-sub">Incluye 14 días de prueba PRO completa. Al finalizar, conserva acceso gratuito permanente a archivos individuales (≤ 15 MB) y apertura de cápsulas.</p>
+    <!-- SECCIÓN DE PRECIOS Y OFERTA -->
+    <h2 class="section-title">Precios y Planes de Licenciamiento</h2>
+    <p class="section-sub">Empieza gratis de por vida con el modo Freemium permanente o adquiere la Licencia Perpetua Fundadores para blindaje profesional ilimitado.</p>
 
-    <section class="pricing">
+    <section id="comprar" class="pricing">
+      <!-- PLAN 1: GRATUITO (FREEMIUM) -->
       <div class="price-card">
         <div>
-          <h3>PRO Mensual</h3>
-          <div class="price-tag">$14.90 – $29 <span>/ mes</span></div>
+          <span class="badge">PLAN GRATUITO PERMANENTE</span>
+          <h3 style="margin-top: 12px; font-size: 1.3rem;">Freemium</h3>
+          <div class="price-tag">$0 USD <span>/ gratis para siempre</span></div>
+          <p class="plan-desc">Cifrado offline completo hasta 5 MB por archivo.</p>
           <ul class="features">
-            <li>Carpetas y archivos ilimitados</li>
-            <li>Dispersión redundante 3-de-5</li>
-            <li>Certificado de integridad BLAKE3</li>
-            <li>Activación vinculada a 1 PC</li>
+            <li><strong>Archivos individuales:</strong> Hasta 5 MB por archivo</li>
+            <li><strong>Dispersión 3-de-5:</strong> Habilitada hasta 5 MB</li>
+            <li><strong>Abrir y Reconstruir:</strong> 100% libre e ilimitado siempre</li>
+            <li><strong>Criptografía completa:</strong> Argon2id + ChaCha20-Poly1305</li>
+            <li><strong>100% Offline:</strong> Sin cuenta, sin internet y sin telemetría</li>
           </ul>
         </div>
-        <a href="mailto:capsulasoberana@proton.me?subject=Licencia%20PRO%20Mensual" class="btn btn-outline" style="text-align:center;">Adquirir Mensual</a>
+        <a href="#descargar" class="btn btn-outline" style="text-align:center;">Descargar Gratis</a>
       </div>
 
-      <div class="price-card">
-        <div>
-          <h3>PRO Trimestral</h3>
-          <div class="price-tag">$39 – $79 <span>/ 3 meses</span></div>
-          <ul class="features">
-            <li>Todas las funciones PRO ilimitadas</li>
-            <li>Dispersión redundante 3-de-5</li>
-            <li>Prioridad de soporte técnico</li>
-            <li>Activación vinculada a 1 PC</li>
-          </ul>
-        </div>
-        <a href="mailto:capsulasoberana@proton.me?subject=Licencia%20PRO%20Trimestral" class="btn btn-outline" style="text-align:center;">Adquirir Trimestral</a>
-      </div>
-
+      <!-- PLAN 2: LICENCIA PERPETUA V1.X EDICIÓN FUNDADORES -->
       <div class="price-card featured">
+        <div class="price-badge-top">
+          <span class="badge badge-amber">EDICIÓN FUNDADORES · CUPO LIMITADO A SOLO 5 LICENCIAS FUNDADORES</span>
+        </div>
         <div>
-          <span class="badge">MÁS ELEGIDO</span>
-          <h3 style="margin-top:8px;">PRO Anual</h3>
-          <div class="price-tag">$119 – $249 <span>/ año</span></div>
+          <h3 style="margin-top: 12px; font-size: 1.3rem; color: #fff;">Licencia Perpetua V1.x — Edición Fundadores</h3>
+          <div class="price-tag">$24.00 USD <span>pago único (sin suscripción)</span></div>
+          <p class="plan-desc">Acceso perpetuo V1.x para uso profesional (cupo limitado a solo 5 Licencias Fundadores, entrega automática de licencia por correo tras el pago).</p>
           <ul class="features">
-            <li>Ahorro superior al 30% anual</li>
-            <li>Blindaje y 3-de-5 sin límite de tamaño</li>
-            <li>Actualizaciones de seguridad incluidas</li>
-            <li>Activación vinculada a 1 PC</li>
+            <li><strong>Archivos ilimitados:</strong> Sin tope de 5 MB (gigabytes ilimitados)</li>
+            <li><strong>Carpetas completas:</strong> Con subdirectorios y jerarquías intactas</li>
+            <li><strong>Dispersión 3-de-5 ilimitada:</strong> Máxima tolerancia a pérdidas físicas</li>
+            <li><strong>Certificado Forense oficial:</strong> Custodia digital con firma BLAKE3</li>
+            <li><strong>Licencia flexible multi-equipo:</strong> Sin bloqueo rígido de hardware (HWID)</li>
+            <li><strong>Entrega automática:</strong> Clave <code>CSPRO-...</code> enviada por correo al instante</li>
           </ul>
         </div>
-        <a href="mailto:capsulasoberana@proton.me?subject=Licencia%20PRO%20Anual" class="btn btn-primary" style="text-align:center;">Adquirir Anual</a>
-      </div>
-
-      <div class="price-card">
-        <div>
-          <h3>Corporativo (5 PCs)</h3>
-          <div class="price-tag">$390 – $790 <span>/ año</span></div>
-          <ul class="features">
-            <li>Hasta 5 estaciones de trabajo</li>
-            <li>Ideal para estudios jurídicos y auditores</li>
-            <li>Dispersión 3-de-5 y sello forense</li>
-            <li>Soporte institucional dedicado</li>
-          </ul>
-        </div>
-        <a href="mailto:capsulasoberana@proton.me?subject=Licencia%20Corporativa" class="btn btn-outline" style="text-align:center;">Adquirir Corporativo</a>
+        <button type="button" class="btn btn-primary" onclick="comprarLicencia()" style="width: 100%; font-size: 1rem; padding: 14px 20px;">
+          ⚡ Obtener Licencia Fundadores — $24 USD
+        </button>
       </div>
     </section>
 
+    <!-- SECCIÓN LEGAL Y PRIVACIDAD -->
     <section id="legal" class="legal">
       <h2>Términos de Servicio / Terms of Service</h2>
-      <p>Cápsula Soberana se licencia como software de escritorio bajo modalidad de suscripción vinculada al identificador de hardware (HWID) del equipo autorizado. El usuario es el único responsable de custodiar sus contraseñas maestras y fragmentos 3-de-5; al operar bajo arquitectura Zero-Knowledge sin servidores centrales, no existe recuperación remota de claves olvidadas.</p>
+      <p>Cápsula Soberana se licencia como software de escritorio offline de pago único perpetuo para la serie V1.x. No incluye cargos recurrentes ni suscripciones forzosas. La activación es flexible y permite migrar entre computadoras personales sin bloqueo rígido de hardware (HWID). El usuario es el único custodio de sus contraseñas maestras y de sus fragmentos 3-de-5; bajo nuestra arquitectura Zero-Knowledge y sin servidores centrales, no existe acceso remoto ni recuperación de contraseñas olvidadas.</p>
 
       <h2>Política de Privacidad / Privacy Policy</h2>
-      <p>Cápsula Soberana opera 100% fuera de línea (offline). No recopilamos, transmitimos ni almacenamos archivos, metadatos, contraseñas ni telemetría personal del usuario. Los pagos y emisión de licencias se procesan de forma segura mediante nuestro Merchant of Record autorizado.</p>
+      <p>Cápsula Soberana opera 100% fuera de línea (offline). No recopilamos, transmitimos ni almacenamos archivos, metadatos, contraseñas, telemetría ni hábitos de uso. Las transacciones de compra de licencias se procesan de forma cifrada a través de Paddle como Merchant of Record autorizado.</p>
 
-      <h2>Política de Reembolso / Refund Policy</h2>
-      <p>Todos los usuarios disponen de 14 días de acceso PRO gratuito sin compromiso para evaluar íntegramente el software en su propio equipo antes de adquirir una licencia. Debido a la naturaleza digital e irrevocable de las claves criptográficas emitidas por hardware, las compras de licencias activadas no son reembolsables salvo defecto técnico comprobable no resuelto por soporte.</p>
+      <h2>Política de Entrega y Reembolso / Delivery &amp; Refund Policy</h2>
+      <p>Tras la confirmación del pago en Paddle, la clave de licencia Pro (<code>CSPRO-XXXX-XXXX-XXXX</code>) se emite y envía automáticamente al correo electrónico proporcionado por el comprador. Debido a que el plan Freemium permite evaluar y verificar el 100% del motor criptográfico antes de comprar, las licencias digitales emitidas son finales una vez activadas, garantizándose asistencia prioritaria ante cualquier incidencia técnica.</p>
 
       <h2>Contacto Oficial / Official Support</h2>
-      <p>Correo institucional: <strong>capsulasoberana@proton.me</strong></p>
+      <p>Soporte oficial y contacto institucional: <strong>capsulasoberana@proton.me</strong></p>
     </section>
 
     <footer>
       © 2026 Cápsula Soberana. Todos los derechos reservados. Arquitectura Offline Soberana.
     </footer>
   </div>
+
+  <!-- Inicialización Paddle Live en Producción -->
+  <script>
+    Paddle.Initialize({
+      token: 'live_85fe1eacafa3942d4020e59e450'
+    });
+
+    function comprarLicencia() {
+      Paddle.Checkout.open({
+        items: [{
+          priceId: 'pri_01m8ca8ybq26kdw1hjrvvmd3q9',
+          quantity: 1
+        }]
+      });
+    }
+  </script>
 </body>
 </html>
